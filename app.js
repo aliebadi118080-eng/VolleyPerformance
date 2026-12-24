@@ -30,13 +30,24 @@ const jumpForm=()=>`<select id="test">${opts(TESTS)}</select>
 <input id="flight" inputmode="decimal" placeholder="زمان پرواز (ms)"><input id="contact" inputmode="decimal" placeholder="زمان تماس (فقط Drop Jump)">
 <button id="rec">ثبت پرش</button>`;
 
+function overview(){
+  const admin=me.role==="admin";
+  const athletes=db.users.filter(u=>u.role==="athlete"&&(admin||u.coach===me.id));
+  const ids=new Set(athletes.map(u=>u.id));
+  const jumps=db.jumps.filter(j=>ids.has(j.a));
+  const cmj=jumps.filter(j=>j.test==="CMJ");
+  const best=cmj.length?Math.max(...cmj.map(j=>j.h)).toFixed(1):"—";
+  const avg=cmj.length?(cmj.reduce((s,j)=>s+j.h,0)/cmj.length).toFixed(1):"—";
+  const metric=(label,value,unit="")=>`<div class="metric"><span>${label}</span><strong dir="ltr">${value} <small>${unit}</small></strong></div>`;
+  return `<section class="overview"><div class="eyebrow">PERFORMANCE OVERVIEW</div><h2>نمای کلی ${admin?"مدیریت":"تیم"}</h2><div class="metrics">${metric("ورزشکاران",athletes.length)}${metric("تعداد تست‌ها",jumps.length)}${metric("بهترین CMJ",best,"cm")}${metric("میانگین CMJ",avg,"cm")}</div><p class="hint">میانگین بر اساس رکوردهای ثبت‌شده CMJ است.</p></section>`;
+}
 function render(){
-  say(""); const app=$("app");
+  say(""); const app=$("app"); document.body.classList.toggle("signed-in",!!me);
   if(!db.users.length){ app.innerHTML="<h2>ساخت حساب مدیر</h2>"+userForm()+'<p>بازیابی پشتیبان:</p><input id="load" type="file">'; }
   else if(!me){ app.innerHTML=`<h2>ورود</h2><select id="u">${opts(db.users,true)}</select><input id="pw" type="password" inputmode="numeric" placeholder="رمز"><button id="in">ورود</button>`; }
   else{
-    let h=`<p>${esc(me.name)} (${ROLE[me.role]})</p><button class="q" id="out">خروج</button>`;
-    if(me.role==="athlete") h+=results(me.id);
+    let h=`<div class="account"><div><small>حساب کاربری</small><br><b>${esc(me.name)}</b> <span class="tag">${ROLE[me.role]}</span></div><div class="line"><button class="q" id="menuToggle" aria-label="منو" aria-expanded="false">⋮</button><button class="q" id="out">خروج</button></div></div>`;
+    if(me.role==="athlete") h+=(typeof pageContent==="function" && page!=="home" ? pageContent(false) : results(me.id));
     else if(edit){
       h+=`<h2>ویرایش ${ROLE[edit.role]}</h2><input id="en" value="${esc(edit.name)}"><input id="ep" type="password" inputmode="numeric" placeholder="رمز جدید (خالی = بدون تغییر)">`
        +(me.role==="admin"&&edit.role==="athlete"?`<select id="ec">${opts(db.users.filter(u=>u.role==="coach"),true)}</select>`:"")
@@ -46,6 +57,8 @@ function render(){
     else{
       const admin=me.role==="admin", list=db.users.filter(u=>admin?u.role!=="admin":u.coach===me.id);
       const coaches=db.users.filter(u=>u.role==="coach");
+      if(typeof pageContent==="function" && page!=="home"){h+=pageContent(admin); app.innerHTML=h; bind(); return;}
+      h+=overview();
       h+=`<h2>${admin?"افزودن کاربر":"افزودن ورزشکار"}</h2>`+userForm(admin?`<select id="role"><option value="coach">مربی</option><option value="athlete">ورزشکار</option></select><select id="coach"><option value="">مربی ورزشکار</option>${opts(coaches,true)}</select>`:"")
        +list.map(u=>`<div class="card">${esc(u.name)} (${ROLE[u.role]})${admin?"":`<button class="q" data-o="${u.id}">ثبت و نتایج</button>`}<div class="line"><button class="q" data-e="${u.id}">ویرایش</button><button class="q" data-d="${u.id}">حذف</button></div></div>`).join("");
       if(admin) h+='<button id="backup">دانلود پشتیبان</button>';
@@ -55,6 +68,7 @@ function render(){
   bind();
 }
 function bind(){
+  if(typeof bindMenu==="function") bindMenu();
   const on=(i,f,e="onclick")=>{ if($(i)) $(i)[e]=f };
   on("add",()=>{
     if(!db.users.length) return addUser("admin");
@@ -69,7 +83,7 @@ function bind(){
     if(await hash(u.id+digits($("pw").value))===u.pin){me=u;fails=0;render()}
     else{ if(++fails>=5){wait=Date.now()+60000;fails=0} say("رمز اشتباه است.") }
   });
-  on("out",()=>{me=open=edit=null;render()}); on("back",()=>{open=null;render()});
+  on("out",()=>{me=open=edit=null;if(typeof page!=="undefined")page="home";render()}); on("back",()=>{open=null;render()});
   document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{open=db.users.find(u=>u.id==b.dataset.o);render()});
   const find=id=>db.users.find(u=>u.id==id), all=(q,f)=>document.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b.dataset));
   all("[data-e]",d=>{edit=find(d.e);render();if($("ec"))$("ec").value=edit.coach});
