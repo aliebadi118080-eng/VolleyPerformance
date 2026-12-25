@@ -23,7 +23,7 @@ function results(id){
    +(js.map(j=>`<div class="card">${j.day}، ${j.test}، ${j.h.toFixed(1)} cm${j.rsi?`، RSI ${j.rsi.toFixed(2)}`:""}${me.role==="athlete"?"":`<button class="q" data-j="${db.jumps.indexOf(j)}">حذف پرش</button>`}</div>`).join("")||"<p>هنوز پرشی ثبت نشده.</p>");
 }
 const jumpForm=()=>`<select id="test">${opts(TESTS)}</select>
-<input id="file" type="file" accept="video/*"><video id="vid" playsinline muted preload="auto"></video>
+<label>ضبط مستقیم ویدئو<input id="camera" type="file" accept="video/*" capture="environment"></label><label>انتخاب از گالری<input id="file" type="file" accept="video/*"></label><video id="vid" playsinline muted preload="auto"></video>
 <div class="line" dir="ltr">${[-33,-4,4,33].map(n=>`<button class="q" data-s="${n}">${n}ms</button>`).join("")}</div>
 <select id="slow"><option value="1">سرعت واقعی</option><option value="4">آهسته ۴ برابر</option><option value="8">آهسته ۸ برابر</option></select>
 <div class="line"><button class="q" data-m="0">تماس (Drop)</button><button class="q" data-m="1">جدا شدن</button><button class="q" data-m="2">فرود</button></div>
@@ -115,7 +115,9 @@ function bind(){
   const v=$("vid"); let t=0, m=[];
   const watch=(_,x)=>{ if(x) t=x.mediaTime; v.requestVideoFrameCallback(watch) }; watch();
   v.onseeked=()=>say(`زمان فریم: ${t.toFixed(3)}`);
-  $("file").onchange=e=>{m=[];v.src=URL.createObjectURL(e.target.files[0]);v.onloadeddata=()=>v.currentTime=.001};
+  let videoUrl=null;
+  const loadVideo=e=>{const file=e.target.files[0];if(!file)return;m=[];t=0;$("flight").value="";$("contact").value="";if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(file);v.onloadeddata=()=>v.currentTime=.001;v.src=videoUrl;};
+  $("file").onchange=loadVideo;$("camera").onchange=loadVideo;
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>v.currentTime+=b.dataset.s/1000);
   const calc=()=>{const ms=(a,b)=>Math.round((m[b]-m[a])*1000/$("slow").value);
     if(m[1]>=0&&m[2]>=0) $("flight").value=ms(1,2); if(m[0]>=0&&m[1]>=0) $("contact").value=ms(0,1)};
@@ -130,5 +132,5 @@ function bind(){
     save(); render(); say(`ثبت شد: ${h.toFixed(1)} cm`);
   };
 }
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=8");
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=10");
 render();

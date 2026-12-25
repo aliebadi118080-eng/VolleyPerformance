@@ -16,7 +16,7 @@ function metricSheet(group,kind){
  if(!me||me.role==='athlete')return;
  const def=metricDefs[group], item=def?.items.find(x=>x[0]===kind);if(!item)return;
  const list=visibleAthletes();const d=document.createElement('dialog');d.className='sheet';
- const side=group==='mobility'||kind==='505';
+ const side=group==='mobility';
  d.innerHTML=`<div class="sheet-handle"></div><h2>${esc(item[1])}</h2><p class="hint">ثبت دستی نتیجه</p>${list.length?`<label>ورزشکار<select id="ma">${opts(list,true)}</select></label>${side?'<label>سمت<select id="ms"><option value="راست">راست</option><option value="چپ">چپ</option></select></label>':''}<label>نتیجه (${metricUnit[item[2]]})<input id="mv" inputmode="decimal" placeholder="عدد نتیجه"></label>${group==='fv'?'<label>بار خارجی (kg)<input id="ml" inputmode="decimal" placeholder="مثلاً ۲۰"></label>':''}<label>روش اندازه‌گیری<select id="mm">${group==='speed'?'<option>کرنومتر دستی</option><option>تایمینگ گیت</option><option>ویدئو</option>':group==='mobility'?'<option>گونیومتر</option><option>موبایل / اینکلینومتر</option><option>ویدئو</option>':'<option>زمان پرواز</option><option>ویدئو</option><option>دستگاه</option>'}</select></label><p class="hint" id="merr" role="status"></p><button id="msave">ثبت نتیجه</button>`:'<p>ابتدا ورزشکار اضافه کنید.</p>'}<button class="q" id="mcancel">انصراف</button>`;
  document.body.append(d);d.addEventListener('close',()=>d.remove());d.querySelector('#mcancel').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d)d.close()});
@@ -30,9 +30,9 @@ function metricSheet(group,kind){
  d.showModal();
 }
 // Populate previously empty categories, without changing jump calculation.
-categories.find(c=>c.id==='speed').items=metricDefs.speed.items;
-categories.find(c=>c.id==='mobility').items=metricDefs.mobility.items;
-categories.find(c=>c.id==='fv').items=metricDefs.fv.items;
+for(const [group,def] of Object.entries(metricDefs)){
+ categories.find(c=>c.id===group).items=def.items.map(([id,label])=>[label,id]);
+}
 const prevChoose=chooseAthlete;
 chooseAthlete=function(test){
  for(const [group,def] of Object.entries(metricDefs)){if(def.items.some(x=>x[0]===test)){metricSheet(group,test);return}}
