@@ -1,4 +1,4 @@
-const C='vp-menu-4';
+const C='vp-menu-5';
 const assets=['./','index.html','app.js','vp-theme.css','vp-ui.js','vp-menu.js','manifest.json','icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

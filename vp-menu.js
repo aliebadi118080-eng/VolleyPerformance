@@ -3,8 +3,10 @@ const pages=[['home','خانه'],['tests','آزمون‌ها و رکوردها']
 const nav=document.getElementById('nav');
 function allowed(){return pages.filter(([p])=>me&&(me.role==='admin'||(me.role==='coach'&&!['coaches','backup'].includes(p))||(me.role==='athlete'&&['home','tests','charts','help'].includes(p))))}
 function bindMenu(){
- nav.hidden=!me||!menuOpen;
- if(!me){page='home';menuOpen=false;return}
+ if(!me){nav.hidden=true;page='home';menuOpen=false;document.getElementById('app').before(nav);return}
+ const account=document.querySelector('.account');
+ if(account) account.after(nav);
+ nav.hidden=!menuOpen;
  const t=document.getElementById('menuToggle');if(t){t.setAttribute('aria-expanded',String(menuOpen));t.onclick=()=>{menuOpen=!menuOpen;bindMenu()}}
  nav.innerHTML=allowed().map(([p,label])=>`<button class="q ${page===p?'active':''}" data-page="${p}">${label}</button>`).join('');
  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{page=b.dataset.page;menuOpen=false;open=edit=null;render()});
@@ -31,10 +33,23 @@ function pageContent(admin){
  return overview();
 }
 const hero=document.getElementById('hero');
-const photos=[6203515,6203564,6203571,15741339];let slide=0;
-const url=id=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1400`;
+const photos=[6203515,6203564,6203531,6203501];let slide=0;
 const dots=document.getElementById('dots');
-function showSlide(n){slide=n;hero.style.backgroundImage=`linear-gradient(0deg,rgba(6,16,30,.9),rgba(8,20,35,.12) 85%),url('${url(photos[n])}')`;dots.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))}
+const urls=id=>[
+ `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`,
+ `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg`
+];
+let request=0;
+function showSlide(n){
+ slide=n; const token=++request;
+ dots.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+ const load=(k)=>{
+  const img=new Image();
+  img.onload=()=>{if(token!==request)return;hero.style.backgroundImage=`linear-gradient(0deg,rgba(6,16,30,.85),rgba(8,20,35,.12) 85%),url('${urls(photos[n])[k]}')`;hero.dataset.loaded='true'};
+  img.onerror=()=>{if(token!==request)return;if(k+1<urls(photos[n]).length)load(k+1);else {hero.dataset.loaded='false'; if(n!==0) { /* keep last loaded image */ } }};
+  img.src=urls(photos[n])[k];
+ };load(0);
+}
 photos.forEach((id,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`تصویر ${i+1}`);b.onclick=()=>showSlide(i);dots.append(b)});showSlide(0);
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(!document.hidden)showSlide((slide+1)%photos.length)},5000);
+setInterval(()=>{if(!document.hidden)showSlide((slide+1)%photos.length)},5000);
 bindMenu();

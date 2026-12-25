@@ -9,3 +9,11 @@
 .overview{margin:18px 0 26px}.eyebrow{font:600 10px/1.5 Arial,sans-serif;letter-spacing:1.6px;color:var(--accent);direction:ltr;text-align:right}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:5px}.metric strong{font:700 28px/1.3 Arial,sans-serif;text-align:right}.metric small{font-size:13px;color:var(--accent)}
 .cover{height:clamp(210px,53vw,340px);background-position:center 42%;transition:background-image .3s}.covertext{bottom:38px}.slides{position:absolute;bottom:10px;right:18px;display:flex;gap:6px;direction:ltr}.slides button{width:24px;min-height:8px;height:8px;padding:0;margin:0;border:0;border-radius:8px;background:#a0a9b5}.slides button[aria-pressed=true]{background:#52c6ff;width:34px}.account .line button{width:auto}.account #menuToggle{font:700 26px/1 Arial;padding:8px 14px}#nav:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:12px}#nav button{margin:0}#nav .active{color:var(--accent);border-color:var(--accent)}.bar{height:10px;background:#24374c;border-radius:10px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+
+/* Keep the menu immediately below the account row, including on small screens. */
+#nav[hidden]{display:none!important}
+#nav:not([hidden]){display:grid;position:relative;z-index:5;margin:-6px 0 18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#nav button{white-space:normal;min-height:44px}
+.account{margin-bottom:12px}
+.cover{background-color:#203a54;background-size:cover;background-repeat:no-repeat}
+.slides button{position:relative;min-height:10px;height:10px}
