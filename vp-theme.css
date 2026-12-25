@@ -27,3 +27,5 @@
 .testrow{display:flex;align-items:center;gap:14px;text-align:right;background:var(--panel);color:var(--text);padding:14px;margin:6px 0}
 .testicon{color:var(--accent);font-size:24px}.arrow{margin-right:auto;color:var(--muted)}
 .morelinks button{text-align:right;margin:5px 0}
+
+.buildtag{font-size:11px;color:var(--muted);text-align:center;direction:ltr;padding:8px}.signed-in #bottomNav:not([hidden]){position:fixed!important;bottom:0!important;display:flex!important;z-index:1000}
