@@ -17,7 +17,7 @@ function pageContent(admin){
  const name=id=>esc(db.users.find(u=>u.id===id)?.name||'');
  if(page==='help')return '<h2>راهنما و پشتیبانی</h2><div class="card">از منو وارد ورزشکاران شوید. برای ثبت آزمون، ورزشکار را انتخاب کنید. فیلم را بارگذاری کنید، لحظه جدا شدن و فرود را مشخص کرده و رکورد را ثبت کنید.</div><p class="hint">اطلاعات در مرورگر همین دستگاه ذخیره می‌شود. از پنل مدیر پشتیبان بگیرید.</p>';
  if(page==='backup'&&admin)return '<h2>پشتیبان‌گیری</h2><p>فایل پشتیبان شامل حساب‌ها و رکوردهاست. آن را خصوصی نگه دارید.</p><button id="backup">دانلود پشتیبان</button>';
- if(page==='tests')return '<h2>آزمون‌ها و رکوردها</h2>'+(jumps.slice().reverse().map(j=>`<div class="card"><b>${name(j.a)}</b> · ${esc(j.test)}<br>${j.h.toFixed(1)} cm · ${esc(j.day)}</div>`).join('')||'<p>رکوردی ثبت نشده.</p>');
+ if(page==='tests'||page==='history')return '<h2>آزمون‌ها و رکوردها</h2>'+(jumps.slice().reverse().map(j=>`<div class="card"><b>${name(j.a)}</b> · ${esc(j.test)}<br>${j.h.toFixed(1)} cm · ${esc(j.day)}</div>`).join('')||'<p>رکوردی ثبت نشده.</p>');
  if(page==='charts'){
  const cmj=jumps.filter(j=>j.test==='CMJ');const max=Math.max(1,...cmj.map(j=>j.h));
  return '<h2>نمودار رکوردهای CMJ</h2><p class="hint">هر نوار یک رکورد ثبت‌شده است؛ مقیاس نسبت به بیشترین رکورد.</p>'+(cmj.map(j=>`<div class="card">${name(j.a)} · ${j.h.toFixed(1)} cm<div class="bar"><i style="width:${Math.max(0,Math.min(100,j.h/max*100))}%"></i></div></div>`).join('')||'<p>رکوردی نیست.</p>');

@@ -17,3 +17,13 @@
 .account{margin-bottom:12px}
 .cover{background-color:#203a54;background-size:cover;background-repeat:no-repeat}
 .slides button{position:relative;min-height:10px;height:10px}
+/* Mobile navigation */
+#bottomNav[hidden]{display:none!important}
+#bottomNav:not([hidden]){position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:center;direction:rtl;background:#142338;border-top:1px solid #30445b;padding:5px 8px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #0003}
+#bottomNav button{flex:1;max-width:160px;width:auto;min-height:54px;margin:0;padding:4px;background:transparent;border:0;color:var(--muted);font-size:12px;display:grid;place-items:center;gap:0}
+#bottomNav button span{font:700 23px/1.1 Arial,sans-serif}
+#bottomNav button[aria-current=page]{color:var(--accent);border-top:2px solid var(--accent);border-radius:0}
+.signed-in .shell{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.testrow{display:flex;align-items:center;gap:14px;text-align:right;background:var(--panel);color:var(--text);padding:14px;margin:6px 0}
+.testicon{color:var(--accent);font-size:24px}.arrow{margin-right:auto;color:var(--muted)}
+.morelinks button{text-align:right;margin:5px 0}

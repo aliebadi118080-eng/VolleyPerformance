@@ -47,7 +47,8 @@ function render(){
   else if(!me){ app.innerHTML=`<h2>ورود</h2><select id="u">${opts(db.users,true)}</select><input id="pw" type="password" inputmode="numeric" placeholder="رمز"><button id="in">ورود</button>`; }
   else{
     let h=`<div class="account"><div><small>حساب کاربری</small><br><b>${esc(me.name)}</b> <span class="tag">${ROLE[me.role]}</span></div><div class="line"><button class="q" id="menuToggle" aria-label="منو" aria-expanded="false">⋮</button><button class="q" id="out">خروج</button></div></div>`;
-    if(me.role==="athlete") h+=(typeof pageContent==="function" && page!=="home" ? pageContent(false) : results(me.id));
+    if(typeof tabContent==="function" && page==="home" && !open && !edit) h+=tabContent();
+    else if(me.role==="athlete") h+=(typeof pageContent==="function" && page!=="home" ? pageContent(false) : results(me.id));
     else if(edit){
       h+=`<h2>ویرایش ${ROLE[edit.role]}</h2><input id="en" value="${esc(edit.name)}"><input id="ep" type="password" inputmode="numeric" placeholder="رمز جدید (خالی = بدون تغییر)">`
        +(me.role==="admin"&&edit.role==="athlete"?`<select id="ec">${opts(db.users.filter(u=>u.role==="coach"),true)}</select>`:"")
@@ -57,7 +58,10 @@ function render(){
     else{
       const admin=me.role==="admin", list=db.users.filter(u=>admin?u.role!=="admin":u.coach===me.id);
       const coaches=db.users.filter(u=>u.role==="coach");
-      if(typeof pageContent==="function" && page!=="home"){h+=pageContent(admin); app.innerHTML=h; bind(); return;}
+      if(typeof pageContent==="function" && page!=="home"){
+      if(page==='export'&&admin) h+='<h2>خروجی داده‌ها</h2><button id="exportCsv">دانلود CSV</button>';
+      else if(page==='backup'&&admin) h+='<h2>پشتیبان‌گیری و بازیابی</h2><p>پشتیبان شامل حساب‌ها و رکوردهاست. آن را خصوصی نگه دارید.</p><button id="backup">دانلود پشتیبان JSON</button><label>بازیابی پشتیبان<input id="restore" type="file" accept=".json,application/json"></label>';
+      else h+=pageContent(admin); app.innerHTML=h; bind(); return;}
       h+=overview();
       h+=`<h2>${admin?"افزودن کاربر":"افزودن ورزشکار"}</h2>`+userForm(admin?`<select id="role"><option value="coach">مربی</option><option value="athlete">ورزشکار</option></select><select id="coach"><option value="">مربی ورزشکار</option>${opts(coaches,true)}</select>`:"")
        +list.map(u=>`<div class="card">${esc(u.name)} (${ROLE[u.role]})${admin?"":`<button class="q" data-o="${u.id}">ثبت و نتایج</button>`}<div class="line"><button class="q" data-e="${u.id}">ویرایش</button><button class="q" data-d="${u.id}">حذف</button></div></div>`).join("");
@@ -69,6 +73,7 @@ function render(){
 }
 function bind(){
   if(typeof bindMenu==="function") bindMenu();
+  if(typeof bindTabs==="function") bindTabs();
   const on=(i,f,e="onclick")=>{ if($(i)) $(i)[e]=f };
   on("add",()=>{
     if(!db.users.length) return addUser("admin");
