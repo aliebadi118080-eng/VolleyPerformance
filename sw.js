@@ -1,5 +1,5 @@
-const C='vp-nav-7';
-const assets=['./','index.html','app.js?v=7','vp-theme.css?v=7','vp-ui.js?v=7','vp-menu.js?v=7','vp-nav.js?v=7','manifest.json','icon.png'];
+const C='vp-nav-8';
+const assets=['./','index.html','app.js?v=8','vp-theme.css?v=8','vp-ui.js?v=8','vp-menu.js?v=8','vp-nav.js?v=8','vp-coach.js?v=8','manifest.json','icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(C).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request)))});

@@ -29,3 +29,14 @@
 .morelinks button{text-align:right;margin:5px 0}
 
 .buildtag{font-size:11px;color:var(--muted);text-align:center;direction:ltr;padding:8px}.signed-in #bottomNav:not([hidden]){position:fixed!important;bottom:0!important;display:flex!important;z-index:1000}
+/* Test library and coach workspace */
+.category{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:10px 0;overflow:hidden}
+.category-head{display:flex;align-items:center;gap:14px;background:transparent;color:var(--text);border:0;margin:0;text-align:right;padding:14px}
+.cat-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#203a54;color:var(--accent);font:700 25px Arial}
+.cat-title{flex:1;font-size:17px}.cat-title small{display:block;color:var(--muted);font:12px/1.7 Arial;direction:ltr;text-align:right}.cat-arrow{color:var(--accent);font-size:23px}
+.cat-items{padding:0 14px 12px}.cat-items button{display:flex;justify-content:space-between;text-align:right;margin:4px 0}
+.sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,680px);max-width:100%;max-height:80vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet::backdrop{background:#0009}.sheet-handle{height:5px;width:42px;border-radius:5px;background:var(--muted);margin:0 auto 12px}.sheet button{display:block}
+.coach-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.coach-actions button{margin:0}
+.mini-metrics{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.mini-metrics span{background:#20354b;color:var(--muted);border-radius:8px;padding:4px 8px;font-size:12px}
+.rankrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 2px}.rankrow span:last-child{margin-right:auto;color:var(--accent)}.ranknum{color:var(--muted)}

@@ -130,5 +130,5 @@ function bind(){
     save(); render(); say(`ثبت شد: ${h.toFixed(1)} cm`);
   };
 }
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=7");
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=8");
 render();
