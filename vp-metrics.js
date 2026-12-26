@@ -1,7 +1,7 @@
 // Manual performance measures. Separate from jump records; included in JSON backup.
 const metricDefs={
- speed:{title:'سرعت و چابکی',items:[['10m','دوی ۱۰ متر','s'],['505','۵-۰-۵','s']]},
- mobility:{title:'دامنه حرکتی',items:[['shoulder-flex','فلکشن شانه','deg'],['ankle-df','دورسی‌فلکشن مچ پا','deg'],['hip-flex','فلکشن لگن','deg']]},
+ speed:{title:'سرعت و چابکی',items:[['10m','دوی ۱۰ متر','s'],['505','۵-۰-۵','s'],['x-test','آزمون X اصلاح‌شده','s']]},
+ mobility:{title:'دامنه حرکتی',items:[['shoulder-flex','فلکشن شانه','deg'],['ankle-df','دورسی‌فلکشن مچ پا','deg'],['hip-flex','فلکشن لگن','deg'],['sit-reach','نشستن و رسیدن','cm']]},
  fv:{title:'نیرو–سرعت: داده‌های پرش با بار',items:[['loaded-cmj','CMJ با بار','cm']]}
 };
 const metricUnit={s:'ثانیه',deg:'درجه',cm:'cm'};
@@ -16,7 +16,7 @@ function metricSheet(group,kind){
  if(!me||me.role==='athlete')return;
  const def=metricDefs[group], item=def?.items.find(x=>x[0]===kind);if(!item)return;
  const list=visibleAthletes();const d=document.createElement('dialog');d.className='sheet';
- const side=group==='mobility';
+ const side=group==='mobility'&&kind!=='sit-reach';
  d.innerHTML=`<div class="sheet-handle"></div><h2>${esc(item[1])}</h2><p class="hint">ثبت دستی نتیجه</p>${list.length?`<label>ورزشکار<select id="ma">${opts(list,true)}</select></label>${side?'<label>سمت<select id="ms"><option value="راست">راست</option><option value="چپ">چپ</option></select></label>':''}<label>نتیجه (${metricUnit[item[2]]})<input id="mv" inputmode="decimal" placeholder="عدد نتیجه"></label>${group==='fv'?'<label>بار خارجی (kg)<input id="ml" inputmode="decimal" placeholder="مثلاً ۲۰"></label>':''}<label>روش اندازه‌گیری<select id="mm">${group==='speed'?'<option>کرنومتر دستی</option><option>تایمینگ گیت</option><option>ویدئو</option>':group==='mobility'?'<option>گونیومتر</option><option>موبایل / اینکلینومتر</option><option>ویدئو</option>':'<option>زمان پرواز</option><option>ویدئو</option><option>دستگاه</option>'}</select></label><p class="hint" id="merr" role="status"></p><button id="msave">ثبت نتیجه</button>`:'<p>ابتدا ورزشکار اضافه کنید.</p>'}<button class="q" id="mcancel">انصراف</button>`;
  document.body.append(d);d.addEventListener('close',()=>d.remove());d.querySelector('#mcancel').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d)d.close()});
